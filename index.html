@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Valentine?</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: linear-gradient(135deg, #ffe8f1, #ffd1e3);
+      }
+
+      .card {
+        position: relative;
+        width: min(620px, 92vw);
+        padding: 48px 32px 80px;
+        border-radius: 24px;
+        background: white;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 32px;
+        font-size: clamp(1.6rem, 3vw, 2.6rem);
+        color: #a20f4b;
+      }
+
+      .buttons {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        align-items: center;
+      }
+
+      button {
+        font-size: 1rem;
+        padding: 12px 28px;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.2s ease;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      }
+
+      #yes {
+        background: #ff4f8b;
+        color: white;
+      }
+
+      #yes:hover {
+        transform: translateY(-2px) scale(1.03);
+      }
+
+      #no {
+        position: absolute;
+        background: #f2f2f2;
+        color: #333;
+      }
+
+      .note {
+        margin-top: 36px;
+        font-size: 0.95rem;
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card" id="card">
+      <h1>Sarah will you be me Valentine?</h1>
+      <div class="buttons">
+        <button id="yes" type="button">Yes</button>
+      </div>
+      <button id="no" type="button">No</button>
+      <div class="note">(Try clicking “No” if you can.)</div>
+    </div>
+
+    <script>
+      const card = document.getElementById("card");
+      const noButton = document.getElementById("no");
+      const yesButton = document.getElementById("yes");
+      const isSmallScreen = window.matchMedia("(max-width: 600px)").matches;
+      const proximity = isSmallScreen ? 60 : 90;
+      const moveCooldown = isSmallScreen ? 350 : 150;
+      let lastMove = 0;
+
+      function moveNoButton() {
+        const cardRect = card.getBoundingClientRect();
+        const btnRect = noButton.getBoundingClientRect();
+
+        const padding = 16;
+        const maxX = cardRect.width - btnRect.width - padding;
+        const maxY = cardRect.height - btnRect.height - padding;
+
+        const x = Math.max(padding, Math.random() * maxX);
+        const y = Math.max(padding, Math.random() * maxY);
+
+        noButton.style.left = `${x}px`;
+        noButton.style.top = `${y}px`;
+      }
+
+      function handlePointerMove(event) {
+        const now = Date.now();
+        if (now - lastMove < moveCooldown) {
+          return;
+        }
+
+        const btnRect = noButton.getBoundingClientRect();
+        const distance = Math.hypot(
+          event.clientX - (btnRect.left + btnRect.width / 2),
+          event.clientY - (btnRect.top + btnRect.height / 2)
+        );
+
+        if (distance < proximity) {
+          lastMove = now;
+          moveNoButton();
+        }
+      }
+
+      // Initial placement
+      moveNoButton();
+
+      // Move on hover or close approach
+      noButton.addEventListener("mouseenter", moveNoButton);
+      card.addEventListener("mousemove", handlePointerMove);
+
+      yesButton.addEventListener("click", () => {
+        card.innerHTML = `
+          <h1>Yay! 💖</h1>
+        `;
+      });
+    </script>
+  </body>
+</html>
